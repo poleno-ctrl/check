@@ -1,0 +1,19 @@
+server:
+  port: 8081
+  error:
+    include-message: always
+    include-stacktrace: always
+
+spring:
+  application:
+    name: file-analysis-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/analysis_db}
+    username: ${SPRING_DATASOURCE_USERNAME:user}
+    password: ${SPRING_DATASOURCE_PASSWORD:password}
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+service:
+  storage-url: ${STORAGE_SERVICE_URL:http://file-storage:8082}

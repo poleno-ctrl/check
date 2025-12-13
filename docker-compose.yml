@@ -1,0 +1,59 @@
+version: '3.9'
+services:
+  api-gateway:
+    build:
+      context: .
+      dockerfile: ./api-gateway/Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      - file-storage
+      - file-analysis
+    environment:
+      - STORAGE_SERVICE_URL=http://file-storage:8082
+      - ANALYSIS_SERVICE_URL=http://file-analysis:8081
+
+  file-analysis:
+    build:
+      context: .
+      dockerfile: ./file-analysis/Dockerfile
+    ports:
+      - "8081:8081"
+    depends_on:
+      - postgres
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/plagiarism
+      - SPRING_DATASOURCE_USERNAME=user
+      - SPRING_DATASOURCE_PASSWORD=password
+      - STORAGE_SERVICE_URL=http://file-storage:8082
+
+  file-storage:
+    build:
+      context: .
+      dockerfile: ./file-storage/Dockerfile
+    ports:
+      - "8082:8082"
+    depends_on:
+      - postgres
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/plagiarism
+      - SPRING_DATASOURCE_USERNAME=user
+      - SPRING_DATASOURCE_PASSWORD=password
+      - ANALYSIS_SERVICE_URL=http://file-analysis:8081
+    volumes:
+      - file-storage-data:/var/data
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: plagiarism
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  postgres_data:
+  file-storage-data:

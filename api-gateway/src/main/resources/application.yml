@@ -1,0 +1,52 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: file-storage-docs
+          uri: ${STORAGE_SERVICE_URL:http://file-storage:8082}
+          predicates:
+            - Path=/files/v3/api-docs
+          filters:
+            - StripPrefix=1
+
+        - id: file-analysis-docs
+          uri: ${ANALYSIS_SERVICE_URL:http://file-analysis:8081}
+          predicates:
+            - Path=/analysis/v3/api-docs
+          filters:
+            - StripPrefix=1
+
+        - id: file-storage
+          uri: ${STORAGE_SERVICE_URL:http://file-storage:8082}
+          predicates:
+            - Path=/files/**
+          filters:
+            - StripPrefix=0
+
+        - id: file-analysis
+          uri: ${ANALYSIS_SERVICE_URL:http://file-analysis:8081}
+          predicates:
+            - Path=/analysis/**
+          filters:
+            - StripPrefix=0
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: file-storage
+        url: /files/v3/api-docs
+      - name: file-analysis
+        url: /analysis/v3/api-docs
+
+
+
+
+
+
+
+
+
+
